@@ -1,10 +1,20 @@
 # Dependencies
 
-Every third-party package is scored with Socket before it's added or upgraded
-(`sh scripts/socket-score.sh name@version`). Scores are the package's own, 0 to 100:
-supply chain, maintenance, quality, vulnerability, licence. Anything under 90 needs the
-owner's approval, except families with standing approval (EmDash, Cloudflare, TypeScript,
-Svelte, Skeleton, Astro, Better Auth, Drizzle, and the dev tools listed below).
+Every third-party package is scored with Socket before it's added or upgraded:
+
+```sh
+sh scripts/socket-score.sh name@1.2.3
+```
+
+Scores are the package's own, 0 to 100, in this order: supply chain, maintenance, quality,
+vulnerability, licence.
+
+> [!IMPORTANT]
+> Anything under 90 needs the owner's approval, except families with standing approval:
+> EmDash, Cloudflare, TypeScript, Svelte, Skeleton, Astro, Better Auth, Drizzle, and the dev
+> tools in the table below.
+
+## Packages
 
 | Package                     | Version | Scores            | Status                                                    |
 | --------------------------- | ------- | ----------------- | --------------------------------------------------------- |
@@ -27,13 +37,27 @@ Svelte, Skeleton, Astro, Better Auth, Drizzle, and the dev tools listed below).
 | oxlint                      | 1.96.0  | 98 95 89 100 100  | approved (quality)                                        |
 | @biomejs/biome              | 2.6.10  | 99 99 99 100 100  | ok                                                        |
 
-CI tools run with `bunx` at a pinned version. They aren't in any `package.json` or `bun.lock`.
+## CI tools
+
+These run with `bunx` at a pinned version. They aren't in any `package.json` or `bun.lock`.
 
 | Package              | Version | Scores            | Status                                               |
 | -------------------- | ------- | ----------------- | ---------------------------------------------------- |
 | @fission-ai/openspec | 2.3.0   | 98 94 100 100 100 | ok; `check.yml`                                      |
 | pkg-pr-new           | 0.0.95  | 99 96 73 100 100  | needs approval (quality); `preview-release.yml` only |
 
-Not yet scored (Socket quota): @modelcontextprotocol/sdk, @astrojs/vue, vue,
-@playwright/test, commander, jsonc-parser, comment-json, marko. None is installed until
-it is.
+## Local tools
+
+The docs tooling uses these from the machine, not from npm. CI doesn't need either.
+
+| Tool                                              | Source               | Used by                                                                           |
+| ------------------------------------------------- | -------------------- | --------------------------------------------------------------------------------- |
+| [lini](https://github.com/monfa-red/lini)         | `cargo install lini` | `bun run docs:diagrams`; `docs:check` also re-renders with it when it's installed |
+| Playwright 1.64.1 and its Chromium headless shell | mise                 | `bun run docs:screenshots`                                                        |
+
+## Not yet scored
+
+> [!WARNING]
+> These haven't been scored because of the Socket quota, so none is installed until it is:
+> `@modelcontextprotocol/sdk`, `@astrojs/vue`, `vue`, `@playwright/test`, `commander`,
+> `jsonc-parser`, `comment-json`, `marko`.
