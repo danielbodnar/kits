@@ -8,16 +8,16 @@ bun cli/src/index.ts --help
 bun cli/src/index.ts help <command>
 ```
 
-| Command                                                                 | What it does                                                                                                                |
-| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `lint [path] [--fix]`                                                   | Checks each template against the rules below. `--fix` corrects what it can.                                                 |
-| `validate-d2c-buttons [path] [--owner]`                                 | Checks each README's Deploy to Cloudflare button points at `<owner>/<kit>-template`.                                        |
-| `validate-live-demo-links [path] --subdomain <sub>`                     | Checks `https://<kit>-template.<sub>.workers.dev` answers 200. `WORKERS_SUBDOMAIN` also works.                              |
-| `preview [path] [--dry-run] [--pr <n>]`                                 | Installs, builds and runs `bun run preview:deploy` in each template. `--pr` comments the result with `gh`.                  |
-| `deploy-live-demos [path] [--dry-run]`                                  | Installs, builds and runs `bun run deploy` in each template.                                                                |
-| `generate [kit...] [--check] [--root]`                                  | Writes `templates/<kit>-template` from `core/` and `kits/<kit>/`. `--check` writes nothing and exits 1 listing stale files. |
-| `mirror [kit...] [--dry-run] [--owner] [--root]`                        | Pushes each template to `<owner>/<kit>-template` with the local `gh` login.                                                 |
-| `builds connect <kit> [--dry-run] [--owner] [--worker] [--build-token]` | Connects `<owner>/<kit>-template` to its Worker with Workers Builds.                                                        |
+| Command                                                                 | What it does                                                                                                                    |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `lint [path] [--fix]`                                                   | Checks each template against the [lint rules](#lint-rules). `--fix` corrects what it can.                                       |
+| `validate-d2c-buttons [path] [--owner]`                                 | Checks each README's Deploy to Cloudflare button points at `<owner>/<kit>-template`.                                            |
+| `validate-live-demo-links [path] --subdomain <sub>`                     | Checks `https://<kit>-template.<sub>.workers.dev` answers 200. `WORKERS_SUBDOMAIN` also works.                                  |
+| `preview [path] [--dry-run] [--pr <n>]`                                 | Installs, builds and runs `bun run preview:deploy` in each template. `--pr` comments the result with `gh`.                      |
+| `deploy-live-demos [path] [--dry-run]`                                  | Installs, builds and runs `bun run deploy` in each template.                                                                    |
+| `generate [kit...] [--check] [--root]`                                  | Writes `templates/<kit>-template` from `core/` and `kits/<kit>/` ([details](#generate)). `--check` exits 1 listing stale files. |
+| `mirror [kit...] [--dry-run] [--owner] [--root]`                        | Pushes each template to `<owner>/<kit>-template` with the local `gh` login ([details](#mirror)).                                |
+| `builds connect <kit> [--dry-run] [--owner] [--worker] [--build-token]` | Connects `<owner>/<kit>-template` to its Worker with Workers Builds ([details](#builds-connect)).                               |
 
 `[path]` defaults to `templates`. It can be the folder of templates or a single
 `*-template` folder.
@@ -88,7 +88,9 @@ Running `generate` twice produces no changes.
 4. Commits `Mirror templates/<kit>-template from <owner>/kits@<sha>` on top of `main`
    and pushes. Nothing is force-pushed.
 
-It uses the local `gh` login. No token is read from files or the environment.
+> [!NOTE]
+> It uses the local `gh` login. No token is read from files or the environment.
+
 `--dry-run` prints the files and commit message and does nothing remote.
 
 ## builds connect
@@ -111,10 +113,15 @@ Requests:
 4. `GET /accounts/{account_id}/builds/workers/{tag}`, then `PATCH` the same path if a
    configuration exists, or `POST /accounts/{account_id}/builds/workers` if not.
 
-It reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment. The token
-must be user-owned, with Workers Builds Configuration: Edit and Workers Scripts: Read. The
-Cloudflare GitHub App must be installed on the owner, and the Worker must have been
-deployed once. `--dry-run` prints the requests and calls nothing.
+It reads `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` from the environment.
+`--dry-run` prints the requests and calls nothing.
+
+> [!IMPORTANT]
+> Three things must be true before it can connect:
+>
+> - The token is user-owned, with Workers Builds Configuration: Edit and Workers Scripts: Read.
+> - The Cloudflare GitHub App is installed on the owner.
+> - The Worker has been deployed once.
 
 ## Tests
 
@@ -128,7 +135,10 @@ root and remove the copies afterwards.
 ## Changes from upstream
 
 Forked from [`cloudflare/templates/cli`](https://github.com/cloudflare/templates/tree/2d0183ef33435bad7e9ec175c286ccb26c40514c/cli)
-at commit `2d0183ef33435bad7e9ec175c286ccb26c40514c`, under the MIT licence in `LICENSE`.
+at commit `2d0183ef33435bad7e9ec175c286ccb26c40514c`, under the MIT licence in [`LICENSE`](LICENSE).
+
+<details>
+<summary>What changed</summary>
 
 - Runs on Bun with no build step. `zx` became `Bun.$` and `node:fs`, `toml` became
   `Bun.TOML`, `comment-json` and `jsonc-parser` became `Bun.JSONC` plus a small text
@@ -148,3 +158,5 @@ at commit `2d0183ef33435bad7e9ec175c286ccb26c40514c`, under the MIT licence in `
 - `deploy-live-demos` uses Bun and runs templates one at a time.
 - New: `generate`, `mirror` and `builds connect`.
 - Tests use `bun test` instead of Vitest.
+
+</details>

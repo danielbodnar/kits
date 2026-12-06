@@ -469,7 +469,7 @@ async function runCase(skill: Skill, c: EvalCase, all: Skill[]): Promise<boolean
 			console.log(
 				`FAIL ${label}: judge returned ${graded ? `${graded.length} grades` : "no grades"} for ${c.assertions.length} assertions`,
 			);
-			if (env.SKILL_EVAL_VERBOSE) console.log(judgeRun.stdout, judgeRun.stderr);
+			if (env.SKILL_EVAL_VERBOSE) console.log("%s\n%s", judgeRun.stdout, judgeRun.stderr);
 			return false;
 		}
 

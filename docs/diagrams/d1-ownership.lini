@@ -1,0 +1,53 @@
+// Who owns which tables in the one D1 database, and who migrates them.
+{
+  direction: column; gap: 28; padding: 28; align: center;
+  |tool::box| {
+    fill: --amber-wash; stroke: --amber-deep; color: --amber-ink; max-width: 260;
+  }
+  |app::entity| { fill: --sky-wash; stroke: --sky-deep; color: --sky-ink; }
+  |cms::box| {
+    fill: --purple-wash; stroke: --purple-deep; color: --purple-ink; max-width: 260;
+  }
+  |-| { stroke: --gray-deep; stroke-width: 1.5; }
+}
+
+|group#db| "D1 database, binding DB" { direction: row; gap: 56; align: start; } [
+  |group#auth| "Better Auth: src/auth" {
+    direction: column; gap: 28; align: center;
+  } [
+    |tool#wrangler| "Migrated by wrangler d1 migrations apply, from migrations/*.sql, before deploy"
+    |grid| { columns: repeat(2); gap: 28; } [
+      |app#user| "app_user" [
+        "id"    "text"
+        "email" "text"
+      ]
+      |app#session| "app_session" [
+        "user_id" "text"
+        "token"   "text"
+      ]
+      |app#account| "app_account" [
+        "user_id"  "text"
+        "password" "text"
+      ]
+      |app#verification| "app_verification" [
+        "identifier" "text"
+        "value"      "text"
+      ]
+    ]
+    user -o< session
+    user -o< account
+  ]
+
+  |group#emdash| "EmDash" { direction: column; gap: 20; align: stretch; } [
+    |tool#runtime| "Migrated by EmDash itself at runtime, on the first request"
+    |cms#core| "_emdash_* tables: collections, fields, menus, comments, redirects"
+    |cms#content| "ec_<collection> tables, one per collection, such as ec_pages"
+    |cms#shared| "options, users, media, revisions, taxonomies, credentials"
+  ]
+]
+
+|block| { max-width: 640; } [
+  "d1_migrations is wrangler's ledger of applied files. Neither side writes to the other's tables." {
+    color: --muted; font-size: 13;
+  }
+]

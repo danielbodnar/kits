@@ -1,0 +1,39 @@
+// One Worker, two handlers: how src/worker.ts routes a request.
+{
+  direction: column; gap: 40; padding: 28;
+  |edge::box| { fill: --gray-wash; stroke: --gray-deep; color: --gray-ink; }
+  |hono::box| { fill: --sky-wash; stroke: --sky-deep; color: --sky-ink; }
+  |astro::box| {
+    fill: --purple-wash; stroke: --purple-deep; color: --purple-ink;
+  }
+  |gate::box| { fill: --amber-wash; stroke: --amber-deep; color: --amber-ink; }
+  |store::cyl| { fill: --teal-wash; stroke: --teal-deep; color: --teal-ink; }
+  |-| { stroke: --gray-deep; stroke-width: 1.5; }
+}
+
+|edge#req| "Request"
+
+|group#worker| "Worker entry: src/worker.ts" {
+  layout: grid; columns: repeat(2); gap: 40 64; align: center;
+} [
+  |diamond#paths| "/api, /mcp or\n/.well-known/oauth-*" {
+    width: 300; height: 110; fill: --gray-wash; stroke: --gray-deep; span: 2;
+  }
+  |hono#api| "Hono app\nsrc/api/app.ts"
+  |gate#gate| "Setup gate\nsrc/setup-gate.ts"
+  |hono#auth| "Better Auth\n/api/auth/*"
+  |astro#emdash| "EmDashWorker\nAstro pages, EmDash admin"
+  ""
+  |astro#mw| "src/middleware.ts\nseeds content once"
+  paths:left -> api:top "match"
+  paths:right -> gate:top "no match"
+  api -> auth
+  gate -> emdash "allowed"
+  emdash -> mw
+]
+
+|store#d1| "D1 database (DB)"
+
+req -> worker.paths
+worker.auth -> d1 "app_* tables"
+worker.mw -> d1 "EmDash tables"

@@ -1,0 +1,41 @@
+// From source to install: core and a kit become a template, then reach users four ways.
+{
+  direction: row; gap: 56; padding: 28; align: center;
+  |src::box| { fill: --sky-wash; stroke: --sky-deep; color: --sky-ink; }
+  |step::box| { fill: --amber-wash; stroke: --amber-deep; color: --amber-ink; }
+  |out::box| { fill: --teal-wash; stroke: --teal-deep; color: --teal-ink; }
+  |way::box| {
+    fill: --purple-wash; stroke: --purple-deep; color: --purple-ink;
+  }
+  |-| { stroke: --gray-deep; stroke-width: 1.5; }
+}
+
+|group#source| "Source (appx-sh/kits)" { direction: column; gap: 24; } [
+  |src#core| "core/template"
+  |src#kit| "kits/<kit>"
+]
+
+|step#generate| "bun run generate\ncopy + manifest merge"
+
+|group#built| "Committed output" { direction: column; gap: 44; } [
+  |out#tpl| "templates/<kit>-template"
+  |step#mirror| "bun run mirror"
+  |out#repo| "<owner>/<kit>-template"
+  tpl -> mirror
+  mirror -> repo
+]
+
+|group#install| "Install paths" { direction: column; gap: 20; align: stretch; } [
+  |way#button| "Deploy to Cloudflare button"
+  |way#c3| "create-cloudflare (C3)"
+  |way#bun| "bun create"
+  |way#builds| "Workers Builds"
+]
+
+source.core -> generate
+source.kit -> generate
+generate -> built.tpl
+built.tpl -> install.button "subdirectory URL"
+built.tpl -> install.c3 "owner/repo/sub/dir"
+built.repo -> install.bun "owner/repo"
+built.repo -> install.builds "linked repo"
