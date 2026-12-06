@@ -16,7 +16,8 @@
 //   CHROMIUM_PATH      browser binary (default: Playwright's chromium headless shell 1254)
 //
 // Side effects
-//   Overwrites docs/screenshots/<page>-<light|dark>.png.
+//   Overwrites docs/screenshots/<page>-<light|dark>.png, only when the page answers its
+//   expected status (200, or 401 for the gate). Exits 1 if any page answers otherwise.
 //
 // Run
 //   cd core/template && bun run build
@@ -27,28 +28,32 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { parseEnv } from "node:util";
 
 const ROOT = path.resolve(import.meta.dir, "..");
 const OUT = path.join(ROOT, "docs", "screenshots");
 const base = process.env.BASE_URL ?? "http://127.0.0.1:8791";
 const home = os.homedir();
 
+// Parsed with dotenv rules (quotes, comments), the same way Wrangler reads .dev.vars.
 function setupToken(): string {
-	const vars = fs.readFileSync(path.join(ROOT, "core", "template", ".dev.vars"), "utf8");
-	const token = vars.match(/^SETUP_TOKEN=(.+)$/m)?.[1]?.trim();
+	const vars = parseEnv(fs.readFileSync(path.join(ROOT, "core", "template", ".dev.vars"), "utf8"));
+	const token = vars.SETUP_TOKEN?.trim();
 	if (!token) throw new Error("core/template/.dev.vars has no SETUP_TOKEN");
 	return token;
 }
 
-type Shot = { name: string; path: string; height: number };
+// `status` is what the page must answer before its PNG is written: the gate's form is a 401.
+type Shot = { name: string; path: string; height: number; status: number };
 
 const shots: Shot[] = [
-	{ name: "home", path: "/", height: 240 },
-	{ name: "setup-gate", path: "/_emdash/admin/setup", height: 320 },
+	{ name: "home", path: "/", height: 240, status: 200 },
+	{ name: "setup-gate", path: "/_emdash/admin/setup", height: 320, status: 401 },
 	{
 		name: "emdash-setup",
 		path: `/_emdash/admin/setup?setup_token=${encodeURIComponent(setupToken())}`,
 		height: 800,
+		status: 200,
 	},
 ];
 
@@ -71,13 +76,27 @@ for (const colorScheme of ["light", "dark"] as const) {
 			viewport: { width: Number(process.env.WIDTH ?? 1280), height: shot.height },
 		});
 		const page = await context.newPage();
-		const res = await page.goto(new URL(shot.path, base).href, { waitUntil: "networkidle", timeout: 60000 });
-		const status = res?.status() ?? 0;
+		let status = 0;
+		try {
+			const res = await page.goto(new URL(shot.path, base).href, {
+				waitUntil: "networkidle",
+				timeout: 60000,
+			});
+			status = res?.status() ?? 0;
+		} catch {
+			// Playwright's error carries the URL, which holds the setup token. Report the page name only.
+			await context.close();
+			await browser.close();
+			throw new Error(`could not load ${shot.name} (${colorScheme}) from ${base}`);
+		}
 		const file = path.join(OUT, `${shot.name}-${colorScheme}.png`);
-		await page.screenshot({ path: file });
-		// The gate answers 401 by design; anything 5xx means the dev server is broken.
-		if (status >= 500 || status === 0) failed++;
-		console.log(`${status} ${shot.name} ${colorScheme} -> ${path.relative(ROOT, file)}`);
+		if (status === shot.status) {
+			await page.screenshot({ path: file });
+			console.log(`${status} ${shot.name} ${colorScheme} -> ${path.relative(ROOT, file)}`);
+		} else {
+			failed++;
+			console.error(`${status} ${shot.name} ${colorScheme}: expected ${shot.status}, kept the old PNG`);
+		}
 		await context.close();
 	}
 }

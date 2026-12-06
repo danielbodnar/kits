@@ -53,6 +53,30 @@ describe("links", () => {
 		].join("\n");
 		expect(links(md).map((l) => l.target)).toEqual(["docs/a.md", "x.svg", "shot.png"]);
 	});
+
+	test("a shorter fence inside a longer one doesn't close it", () => {
+		const md = [
+			"````md",
+			"```",
+			"[inner](nope.md)",
+			"```",
+			"# not a heading",
+			"````",
+			"[after](docs/a.md)",
+		].join("\n");
+		expect(links(md).map((l) => l.target)).toEqual(["docs/a.md"]);
+		expect([...anchors(md)]).toEqual([]);
+	});
+
+	test("~~~ and ``` fences don't close each other", () => {
+		const md = ["~~~", "```", "[inner](nope.md)", "~~~", "[after](docs/a.md)"].join("\n");
+		expect(links(md).map((l) => l.target)).toEqual(["docs/a.md"]);
+	});
+
+	test("splits srcset into one target per candidate", () => {
+		const md = '<source srcset="a.png 1x, b.png 2x, https://example.com/c.png 3x">';
+		expect(links(md).map((l) => l.target)).toEqual(["a.png", "b.png"]);
+	});
 });
 
 describe("checkFile", () => {

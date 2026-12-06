@@ -32,18 +32,38 @@ export function slug(heading: string): string {
 		.replace(/\s/g, "-");
 }
 
-/** Removes fenced code blocks and inline code, keeping line count. */
-function stripCode(markdown: string): string {
-	let inFence = false;
-	return markdown
-		.split("\n")
-		.map((line) => {
-			if (/^\s*(```|~~~)/.test(line)) {
-				inFence = !inFence;
+/**
+ * The document's lines with fenced code blocks blanked, keeping line count. A fence closes
+ * only on the opening character, at least as many of them, and nothing else on the line,
+ * as in CommonMark, so a ``` example inside a ```` block stays inside it.
+ */
+export function proseLines(markdown: string): string[] {
+	let fence: { char: string; length: number } | null = null;
+	return markdown.split("\n").map((line) => {
+		const marker = line.match(/^ {0,3}(`{3,}|~{3,})(.*)$/);
+		if (!fence) {
+			if (marker?.[1] && !(marker[1][0] === "`" && marker[2]?.includes("`"))) {
+				fence = { char: marker[1][0] ?? "`", length: marker[1].length };
 				return "";
 			}
-			return inFence ? "" : line.replace(/`[^`]*`/g, "");
-		})
+			return line;
+		}
+		if (
+			marker?.[1] &&
+			marker[1][0] === fence.char &&
+			marker[1].length >= fence.length &&
+			!marker[2]?.trim()
+		) {
+			fence = null;
+		}
+		return "";
+	});
+}
+
+/** Removes fenced code blocks and inline code, keeping line count. */
+function stripCode(markdown: string): string {
+	return proseLines(markdown)
+		.map((line) => line.replace(/`[^`]*`/g, ""))
 		.join("\n");
 }
 
@@ -51,10 +71,7 @@ function stripCode(markdown: string): string {
 export function anchors(markdown: string): Set<string> {
 	const found = new Set<string>();
 	const seen = new Map<string, number>();
-	let inFence = false;
-	for (const line of markdown.split("\n")) {
-		if (/^\s*(```|~~~)/.test(line)) inFence = !inFence;
-		if (inFence) continue;
+	for (const line of proseLines(markdown)) {
 		const heading = line.match(/^#{1,6}\s+(.*?)\s*#*\s*$/);
 		if (heading?.[1]) {
 			const base = slug(heading[1].replace(/\[([^\]]*)\]\([^)]*\)/g, "$1"));
@@ -75,16 +92,19 @@ export function links(markdown: string): Link[] {
 	stripCode(markdown)
 		.split("\n")
 		.forEach((text, i) => {
-			const patterns = [
-				/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g,
-				/\b(?:src|href|srcset)="([^"]+)"/g,
+			const targets = [
+				...[...text.matchAll(/!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+(?:"[^"]*"|'[^']*'))?\s*\)/g)].map(
+					(m) => m[1],
+				),
+				...[...text.matchAll(/\b(?:src|href)="([^"]+)"/g)].map((m) => m[1]),
+				// srcset is a comma-separated list of candidates, each a URL and an optional descriptor.
+				...[...text.matchAll(/\bsrcset="([^"]+)"/g)].flatMap((m) =>
+					(m[1] ?? "").split(",").map((candidate) => candidate.trim().split(/\s+/)[0]),
+				),
 			];
-			for (const re of patterns) {
-				for (const m of text.matchAll(re)) {
-					const target = m[1];
-					if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
-					out.push({ line: i + 1, target });
-				}
+			for (const target of targets) {
+				if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+				out.push({ line: i + 1, target });
 			}
 		});
 	return out;
