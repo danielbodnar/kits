@@ -1,0 +1,6 @@
+{
+	"dependencies": {
+		"@oat/ui": "1.0.0",
+		"astro": "7.4.15"
+	}
+}

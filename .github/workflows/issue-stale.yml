@@ -1,0 +1,30 @@
+name: "Issue: close stale"
+
+# Closes issues labelled `issue: needs repro` that have had no activity for 3 days.
+on:
+  schedule:
+    - cron: "0 0 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  close:
+    if: contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: bun .github/scripts/stale-issues.ts --repo "$GITHUB_REPOSITORY"

@@ -1,0 +1,19 @@
+{
+	"name": "good-template",
+	"description": "A template that passes lint.",
+	"private": true,
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"deploy": "wrangler deploy",
+		"preview:deploy": "wrangler preview"
+	},
+	"cloudflare": {
+		"label": "Good",
+		"bindings": {
+			"SESSION_SECRET": {
+				"description": "Signs session cookies."
+			}
+		}
+	}
+}

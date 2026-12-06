@@ -1,0 +1,29 @@
+name: "Issue: needs repro"
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: issue-needs-repro-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  comment:
+    if: >-
+      contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner) &&
+      github.event.label.name == 'issue: needs repro'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          USER_LOGIN: ${{ github.event.issue.user.login }}
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "Hi @$USER_LOGIN. Please add a minimal reproduction: the kit, the commands you ran (for example \`bun create\`, \`bun run build\`, \`wrangler dev\`), what you expected and what happened. A public repository is best. Issues labelled \`issue: needs repro\` close after 3 days with no activity."

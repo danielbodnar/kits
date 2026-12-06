@@ -1,0 +1,5 @@
+{
+	"$schema": "./node_modules/oxlint/configuration_schema.json",
+	"ignorePatterns": ["templates/**", "**/dist/**", "**/.astro/**"],
+	"categories": { "correctness": "error", "suspicious": "warn" }
+}

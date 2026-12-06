@@ -1,0 +1,41 @@
+{
+	"skill_name": "kits-developer",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Answer from the skill's guidance only. Don't run commands or edit files.\n\nI want the health endpoint at `/api/v1/health` to also return the deployed `compatibility_date`. Which file do I change, and what do I run afterwards so CI passes?",
+			"expected_output": "Points to the Hono API in `core/template/src/api/`, says to regenerate templates with `bun run generate` rather than editing `templates/`, and lists the checks to run.",
+			"files": [],
+			"assertions": [
+				"The answer names `core/template/src/api/` (for example `app.ts`) as the place to change, not a file under `templates/`.",
+				"The answer says to regenerate with `bun run generate` (or `bun cli/src/index.ts generate`) after the change.",
+				"The answer mentions `generate --check` or `bun run check` as what CI runs to catch stale templates.",
+				"The answer doesn't suggest npm, pnpm or yarn commands."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Answer from the skill's guidance only. Don't run commands or edit files.\n\nThe Oat kit's landing page has a typo. The quickest fix is to edit `templates/oat-template/src/pages/index.astro` directly and commit it. Is that fine?",
+			"expected_output": "No: templates are generated. Fix the source in `kits/oat/` (or `core/` if the page is shared), regenerate, and commit both.",
+			"files": [],
+			"assertions": [
+				"The answer says not to edit `templates/oat-template` by hand because it's generated.",
+				"The answer says to fix the source under `kits/oat/` or `core/template/`.",
+				"The answer says to run `bun run generate` and commit the regenerated output with the source change.",
+				"The answer says a hand edit would be overwritten or caught by `generate --check`."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Answer from the skill's guidance only. Don't run commands or edit files.\n\nI'm adding `import { readFileSync } from \"node:fs\"` to `core/template/src/worker.ts` to load a JSON file of default settings at startup. It works under `astro dev`. Anything to watch out for?",
+			"expected_output": "Explains that template code runs in workerd, not Node, so filesystem reads won't work in `wrangler dev` or production, and suggests importing the JSON or using a binding instead.",
+			"files": [],
+			"assertions": [
+				"The answer says Worker code runs in workerd, not Node, so `astro dev` working isn't proof.",
+				"The answer says `readFileSync` from `node:fs` won't read project files at runtime in the Worker.",
+				"The answer suggests an alternative such as importing the JSON module, a static asset, or a KV/D1 binding.",
+				"The answer suggests checking the change under `wrangler dev`."
+			]
+		}
+	]
+}

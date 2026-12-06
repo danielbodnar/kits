@@ -1,0 +1,16 @@
+{
+	"name": "templates-cli",
+	"description": "A CLI for generating, checking and publishing the kit templates.",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"bin": {
+		"templates": "./src/index.ts"
+	},
+	"scripts": {
+		"test": "bun test"
+	},
+	"dependencies": {
+		"zod": "4.6.7"
+	}
+}

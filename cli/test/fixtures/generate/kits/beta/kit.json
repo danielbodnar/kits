@@ -1,0 +1,9 @@
+{
+	"name": "beta",
+	"label": "Beta",
+	"description": "Beta kit.",
+	"framework": "astro",
+	"integrations": ["vue"],
+	"palettes": ["default"],
+	"headers": ["centered"]
+}

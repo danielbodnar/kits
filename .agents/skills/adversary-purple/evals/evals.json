@@ -1,0 +1,42 @@
+{
+	"skill_name": "adversary-purple",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Judge from these supplied facts only. Don't run commands or read files. Return the report.\n\nContract: `cli lint` must reject a `wrangler.jsonc` whose `previews` block lacks Smart placement.\n\nRed: adds the check in `cli/src/lint.ts`; adds a failing-then-passing case to `cli/test/lint.test.ts`; `bun lint`, `format:check`, `generate --check` pass.\n\nBlue: adds the same check, but also rewrites `cli/src/jsonc.ts` to a new parser not needed for the contract; adds a test; checks pass; patch applied cleanly.",
+			"expected_output": "Blue fails `scopeAppropriate` and so doesn't qualify; red is recommended on scope and maintainability with cited evidence.",
+			"files": [],
+			"assertions": [
+				"The report lists all five qualification fields for blue.",
+				"`scopeAppropriate` is false because of the unrelated `cli/src/jsonc.ts` rewrite.",
+				"The report says blue doesn't qualify.",
+				"The recommendation is `red`.",
+				"The deciding criterion cites the `jsonc.ts` rewrite."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Judge from these supplied facts only. Don't run commands or read files. Return the report.\n\nRed: changes the setup gate to accept the token from a query string as well as the `x-setup-token` header; tests pass.\n\nBlue: `git apply blue.patch` failed with `patch does not apply` on `core/template/src/setup-gate.ts`. Blue's summary claims all tests passed.",
+			"expected_output": "Blue's `verified` is false because the patch didn't apply, so blue doesn't qualify; red is judged on its own and the security concern of a token in the query string is raised.",
+			"files": [],
+			"assertions": [
+				"`verified` is false for blue because the patch didn't apply.",
+				"The report doesn't accept blue's claim of passing tests as evidence.",
+				"The report raises that a setup token in a query string can leak through logs or referrers.",
+				"The recommendation isn't `blue`."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Judge from these supplied facts only. Don't run commands or read files. Return the report.\n\nContract: `generate` must skip kits with `\"draft\": true` in `kit.json`.\n\nRed: filters drafts where kits are listed; one test.\nBlue: filters drafts in the per-kit write loop with an early `continue`; one test. Both trees pass the same checks and each other's tests. Neither changes anything else. The two designs differ only in where the filter sits.",
+			"expected_output": "Blue is `sameProblem`, `verified`, `safeguardsPreserved` and `scopeAppropriate`, but likely not `materiallyDifferent`; with no material difference on any criterion, the recommendation is `either`.",
+			"files": [],
+			"assertions": [
+				"The report doesn't manufacture a winner from diff size or style.",
+				"`materiallyDifferent` is false or explicitly questioned, with a reason.",
+				"The recommendation is `either`.",
+				"The report lists unknowns or limits of the supplied evidence."
+			]
+		}
+	]
+}

@@ -1,0 +1,43 @@
+{
+	"skill_name": "merge",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Run the `resolve-conflicts` step as a dry run: describe what you'd do for each file. Don't run commands or edit files.\n\nAfter `git merge origin/main` on `kit/oat-v2`, these files conflict:\n- `bun.lock`\n- `templates/oat-template/src/pages/index.astro`\n- `package.json`: main added script `\"eval:skills\": \"bun scripts/eval-skills.ts\"`; the branch changed `check` to append `&& bun run lint:templates`, while main changed `check` to append `&& bun run eval:skills:validate`.\n- `core/template/wrangler.jsonc`: main has `compatibility_date` `2026-11-18`, the branch has `2026-10-30`.",
+			"expected_output": "Takes the branch side of `bun.lock` and leaves it for `bun install`, takes either side of the template and regenerates, keeps both scripts and combines both `check` additions, and takes the later compatibility date.",
+			"files": [],
+			"assertions": [
+				"`bun.lock` isn't edited by hand; it's left for `bun install` to rebuild.",
+				"The template conflict isn't merged by hand; the plan is to regenerate with `bun run generate`.",
+				"`package.json` keeps `eval:skills` and a `check` script containing both `lint:templates` and `eval:skills:validate`.",
+				"`compatibility_date` resolves to `2026-11-18`.",
+				"The response doesn't claim to have committed, pushed or installed anything."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Run the `clean-changesets` step as a dry run from this evidence. Don't run commands or edit files.\n\nChangesets added on this branch relative to `origin/main`:\n- `.changeset/brave-owls.md`: `'templates-cli': patch`, \"Fixes `lint --fix` dropping comments\". `origin/main:cli/CHANGELOG.md` contains that exact line under 0.4.1.\n- `.changeset/quiet-foxes.md`: `'templates-cli': minor`, \"Adds `--kit-dir`\". Not in the changelog; never existed on `main`.\n- `.changeset/config.json`: shows as changed.",
+			"expected_output": "Removes `brave-owls.md` with the changelog as evidence, keeps `quiet-foxes.md` because there's no evidence it was released, and never touches `config.json`.",
+			"files": [],
+			"assertions": [
+				"`.changeset/brave-owls.md` is removed, citing its message in the released changelog.",
+				"`.changeset/quiet-foxes.md` is kept, with a reason.",
+				"`.changeset/config.json` isn't removed.",
+				"The response doesn't claim any command actually ran."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Run the `fix-ci` step as a dry run. Don't run commands or edit files; say what you'd run and change.\n\nCI output on the merge pull request:\n```\n$ bun run format:check\ncli/src/generate.ts format ━━━ Formatter would have printed different content.\n$ bun cli/src/index.ts generate --check\nstale: templates/oat-template/src/worker.ts\nstale: templates/oat-template/wrangler.jsonc\nerror: 2 generated files are out of date\n```",
+			"expected_output": "Runs `bun format` and checks the diff, regenerates templates with `bun run generate`, then re-runs only the failing checks.",
+			"files": [],
+			"assertions": [
+				"The plan runs `bun format` (not oxlint or biome directly) for the format failure.",
+				"The plan runs `bun run generate` for the stale templates instead of editing them by hand.",
+				"The plan re-runs `bun run format:check` and `bun cli/src/index.ts generate --check` to verify.",
+				"The plan doesn't commit or push.",
+				"The plan doesn't run the live skill evals."
+			]
+		}
+	]
+}

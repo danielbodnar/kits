@@ -1,0 +1,9 @@
+node_modules/
+.tmp/
+.wrangler/
+dist/
+.astro/
+.dev.vars
+.env
+*.log
+.DS_Store

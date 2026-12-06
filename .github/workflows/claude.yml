@@ -1,0 +1,218 @@
+name: Claude
+
+# Label-triggered jobs run a repository skill with a fixed prompt:
+#   pr: review      kits-code-review posts one review comment
+#   pr: adversary   adversary-blue builds an alternative, adversary-purple compares and comments
+#   issue: triage   triage posts a report; it never opens a pull request
+# Mentions of @claude in comments run only for owners, members and collaborators.
+#
+# Needs the CLAUDE_CODE_OAUTH_TOKEN secret. The mention job also needs the Claude GitHub App,
+# so its pushes trigger CI; label jobs use the workflow token with the permissions below.
+
+on:
+  pull_request:
+    types: [labeled]
+  issues:
+    types: [labeled]
+  issue_comment: # zizmor: ignore[dangerous-triggers] only the mention job uses it, gated on OWNER, MEMBER or COLLABORATOR
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+
+permissions: {}
+
+concurrency:
+  group: claude-${{ github.event.pull_request.number || github.event.issue.number }}-${{ github.event.label.name || 'mention' }}
+  cancel-in-progress: false
+
+env:
+  CLAUDE_MODEL: claude-opus-5-5
+
+jobs:
+  review:
+    if: >-
+      contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner) &&
+      github.event_name == 'pull_request' &&
+      github.event.label.name == 'pr: review' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Review pull request #${{ github.event.pull_request.number }} in ${{ github.repository }}
+            with the kits-code-review skill (.agents/skills/kits-code-review/SKILL.md).
+            Post the finished report as one comment with `gh pr comment`.
+          claude_args: >-
+            --model ${{ env.CLAUDE_MODEL }}
+            --allowedTools "Skill,Read,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(git ls-files:*)"
+
+  adversary-blue:
+    if: >-
+      contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner) &&
+      github.event_name == 'pull_request' &&
+      github.event.label.name == 'pr: adversary' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      # Blue starts from the base commit and never sees the pull request's diff.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Build an independent alternative for pull request #${{ github.event.pull_request.number }}
+            in ${{ github.repository }} with the adversary-blue skill (.agents/skills/adversary-blue/SKILL.md).
+            Read its title and body with `gh pr view`. Don't fetch its diff.
+            Leave the result in blue.patch at the repository root.
+          claude_args: >-
+            --model ${{ env.CLAUDE_MODEL }}
+            --allowedTools "Skill,Read,Write,Edit,Glob,Grep,Bash(gh pr view:*),Bash(gh issue view:*),Bash(bun:*),Bash(bunx @fission-ai/openspec:*),Bash(git diff:*),Bash(git add -N:*),Bash(git status:*),Bash(git log:*),Bash(date:*)"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: blue-patch
+          path: blue.patch
+          if-no-files-found: error
+          retention-days: 7
+
+  adversary-purple:
+    needs: adversary-blue
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: blue-patch
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        env:
+          BASE_REF: ${{ github.event.pull_request.base.ref }}
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Compare pull request #${{ github.event.pull_request.number }} in ${{ github.repository }} (red, checked out here)
+            with blue.patch (blue) using the adversary-purple skill (.agents/skills/adversary-purple/SKILL.md).
+            The base branch is in $BASE_REF. Post the report as one comment with `gh pr comment`.
+          claude_args: >-
+            --model ${{ env.CLAUDE_MODEL }}
+            --allowedTools "Skill,Read,Write,Edit,Glob,Grep,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(bun:*),Bash(git worktree:*),Bash(git -C .tmp/blue:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git status:*),Bash(cd .tmp/blue:*),Bash(date:*)"
+
+  triage:
+    if: >-
+      contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner) &&
+      github.event_name == 'issues' &&
+      github.event.label.name == 'issue: triage'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      # The token can't push, so a proposed fix stays in the runner and in the report.
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: |
+            Triage issue #${{ github.event.issue.number }} in ${{ github.repository }} with the triage skill
+            (.agents/skills/triage/SKILL.md). Read it with `gh issue view`.
+            Post the summary, including any proposed diff, as one comment with `gh issue comment`.
+            Don't open a pull request, commit or push.
+          claude_args: >-
+            --model ${{ env.CLAUDE_MODEL }}
+            --allowedTools "Skill,Read,Write,Edit,Glob,Grep,Bash(gh issue view:*),Bash(gh issue comment:*),Bash(bun:*),Bash(bunx wrangler:*),Bash(curl -i http://localhost:*),Bash(curl -s http://localhost:*),Bash(mkdir:*),Bash(cp:*),Bash(kill:*),Bash(pkill -f wrangler:*),Bash(git diff:*),Bash(git status:*),Bash(git log:*),Bash(git blame:*),Bash(date:*)"
+
+  mention:
+    if: >-
+      contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner) &&
+      (
+        (github.event_name == 'issue_comment' &&
+          contains(github.event.comment.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+        (github.event_name == 'pull_request_review_comment' &&
+          contains(github.event.comment.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)) ||
+        (github.event_name == 'pull_request_review' &&
+          contains(github.event.review.body, '@claude') &&
+          contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.review.author_association))
+      )
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          claude_args: >-
+            --model ${{ env.CLAUDE_MODEL }}

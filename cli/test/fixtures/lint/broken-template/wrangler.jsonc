@@ -1,0 +1,17 @@
+// Worker settings
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "something-else", // wrong on purpose
+	"main": "src/worker.ts",
+	/* old date */
+	"compatibility_date": "2025-01-01",
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"observability": {
+		"enabled": false
+	},
+	"placement": { "mode": "off" },
+	"previews": {
+		// previews keep their own bindings
+		"vars": { "MODE": "preview" }
+	}
+}

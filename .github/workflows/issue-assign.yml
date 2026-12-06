@@ -1,0 +1,27 @@
+name: "Issue: assign"
+
+on:
+  issues:
+    types: [opened]
+
+permissions: {}
+
+jobs:
+  assign:
+    if: contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      # Stateless rotation: the issue number picks the pool member, so runs never
+      # depend on each other. Add maintainers to POOL to share the load.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          POOL: '["danielbodnar"]'
+        run: |
+          next=$(jq -rn --argjson pool "$POOL" --argjson n "$ISSUE_NUMBER" '$pool[$n % ($pool | length)]')
+          echo "Assigning #$ISSUE_NUMBER to $next"
+          gh issue edit "$ISSUE_NUMBER" --repo "$REPO" --add-assignee "$next"

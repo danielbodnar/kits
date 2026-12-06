@@ -1,0 +1,22 @@
+{
+	"$schema": "https://emdashcms.com/seed.schema.json",
+	"version": "1",
+	"meta": { "name": "Kit", "description": "Kit starter", "author": "appx" },
+	"settings": { "title": "Kit", "tagline": "A starter kit." },
+	"collections": [
+		{
+			"slug": "pages",
+			"label": "Pages",
+			"labelSingular": "Page",
+			"fields": [
+				{ "slug": "title", "label": "Title", "type": "string", "required": true },
+				{ "slug": "content", "label": "Content", "type": "portableText" }
+			]
+		}
+	],
+	"content": {
+		"pages": [
+			{ "id": "page-home", "slug": "home", "status": "published", "data": { "title": "Seeded home page" } }
+		]
+	}
+}

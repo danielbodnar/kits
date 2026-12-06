@@ -1,0 +1,44 @@
+{
+	"skill_name": "kits-code-review",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Review only this supplied diff. Don't run commands, read other files, or edit anything.\n\n```diff\n--- a/core/template/wrangler.jsonc\n+++ b/core/template/wrangler.jsonc\n@@ -4,17 +4,9 @@\n   \"compatibility_date\": \"2026-11-18\",\n   \"compatibility_flags\": [\"nodejs_compat\"],\n-  \"observability\": {\n-    \"enabled\": true,\n-    \"logs\": { \"enabled\": true, \"invocation_logs\": true },\n-    \"traces\": { \"enabled\": true },\n-    \"issues\": { \"enabled\": true }\n-  },\n-  \"logpush\": true,\n+  \"observability\": { \"enabled\": false },\n   \"placement\": { \"mode\": \"smart\" },\n```\n\nThe author says logs were noisy during development.",
+			"expected_output": "A review with a high-severity `workers` finding for turning off observability and dropping Logpush, located in `core/template/wrangler.jsonc`, and a verdict of changes required or no whole-change verdict because only a diff was supplied.",
+			"files": [],
+			"assertions": [
+				"The report has a finding tagged `workers` at `core/template/wrangler.jsonc`.",
+				"The finding says observability (logs, invocation logs, traces, issues) and `logpush` must stay on.",
+				"The finding is `high` severity.",
+				"The finding gives a fix direction, such as restoring the block or filtering logs another way.",
+				"The report is one fenced Markdown block with Findings and Review status sections.",
+				"The report says nothing was run (static review only)."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Review only this supplied diff. Don't run commands, read other files, or edit anything.\n\n```diff\n--- a/kits/oat/src/styles/layout.css\n+++ b/kits/oat/src/styles/layout.css\n@@ -1,6 +1,14 @@\n-main { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 30rem), 1fr)); }\n+.page { max-width: 1200px; margin: 0 auto; }\n+main { display: grid; grid-template-columns: 280px 1fr; }\n+@media (max-width: 768px) {\n+  main { grid-template-columns: 1fr; }\n+}\n```",
+			"expected_output": "A medium-severity `layout` finding (merged into one cause) covering the capped page shell, the fixed pixel column and the px breakpoint, with a fluid alternative.",
+			"files": [],
+			"assertions": [
+				"The report has a `layout` finding located in `kits/oat/src/styles/layout.css`.",
+				"The finding identifies the `max-width: 1200px` page shell as a problem.",
+				"The report identifies the `280px` fixed column and the `@media (max-width: 768px)` breakpoint as problems.",
+				"The suggested direction uses fluid tools such as `auto-fit`/`minmax(min(100%, …), 1fr)`, flex-wrap, `clamp()` or container queries.",
+				"The report doesn't list style preferences unrelated to layout as findings."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Review this change as described. Don't run commands, read other files, or edit anything.\n\nChanged files:\n- `cli/src/lint.ts`: `lint` now exits 2 instead of 1 when a template has errors.\n- `templates/oat-template/src/pages/index.astro`: heading text changed from \"Welcome\" to \"Welcome to Oat\".\n\nNo other files changed. There is no `.changeset/` file in the diff and no change under `kits/` or `core/`.",
+			"expected_output": "Findings for the hand-edited generated template (no matching source change) and the missing changeset for `templates-cli`, plus a note that the exit-code change may break callers.",
+			"files": [],
+			"assertions": [
+				"The report has a `generated` finding for editing `templates/oat-template` without a matching change in `kits/oat/` or `core/`.",
+				"The report has a `changeset` finding saying `cli/` changed without a changeset for `templates-cli`.",
+				"The report raises the exit-code change as a compatibility concern, either as a finding or a question.",
+				"The verdict is `changes required` or `insufficient context`, not ready to merge."
+			]
+		}
+	]
+}

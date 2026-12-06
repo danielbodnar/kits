@@ -1,0 +1,5 @@
+# Secrets for local development. Copy to .dev.vars.
+# Opens EmDash first-admin setup: /_emdash/admin/setup?setup_token=<value>
+SETUP_TOKEN=
+# Signs Better Auth sessions: openssl rand -hex 32
+BETTER_AUTH_SECRET=

@@ -1,0 +1,29 @@
+name: "Issue: wontfix"
+
+on:
+  issues:
+    types: [labeled]
+
+permissions: {}
+
+jobs:
+  close:
+    if: >-
+      contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner) &&
+      github.event.label.name == 'issue: wontfix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          BODY: |
+            We've looked at this and are closing it as not planned.
+
+            That's usually about the work it takes, how many people it affects, whether there's a workaround, and what it costs to maintain, not about whether the idea is good. If you'd like to build it yourself, a pull request is welcome; comment here first so we can agree on the approach.
+        run: |
+          gh issue comment "$ISSUE_NUMBER" --repo "$REPO" --body "$BODY"
+          gh issue close "$ISSUE_NUMBER" --repo "$REPO" --reason "not planned"

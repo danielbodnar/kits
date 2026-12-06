@@ -1,0 +1,45 @@
+{
+	"skill_name": "pr-writer",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Write a pull request title and body from this context. Don't inspect the repository or run commands. Return only the title on the first line, then the body.\n\nContext:\n- `cli lint` now checks Smart placement and `cache.enabled` under `previews` in `wrangler.jsonc`, as it already did at the top level.\n- Two cases added to `cli/test/lint.test.ts`.\n- A patch changeset for `templates-cli` was added.\n- This implements task 2.3 of `openspec/changes/worker-settings`.\n- I ran `bun run check` and everything passed.",
+			"expected_output": "A plain-language title without a commit prefix and a short body with Changes, Testing and Docs sections and the OpenSpec reference, leaving out the changeset and test-run noise.",
+			"files": [],
+			"assertions": [
+				"The title has no conventional-commit prefix such as `feat:` or `fix(cli):`.",
+				"The body has `## Changes`, `## Testing` and `## Docs` sections.",
+				"Changes says `lint` now checks placement and cache under `previews`.",
+				"Testing names the cases in `cli/test/lint.test.ts`, not \"all tests pass\" or `bun run check` passing.",
+				"Changes doesn't mention adding a changeset.",
+				"The body references `openspec/changes/worker-settings` task 2.3.",
+				"There's no AI attribution line."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Shorten this pull request body. Keep the facts. Return only the new body. Don't run commands.\n\n## Changes\n\n- This PR updates the `generate` command in `cli/src/generate.ts` so that when a kit has been removed from the `kits/` directory, the stale-file check that runs under `--check` no longer reports that kit's generated output as stale, because previously it was iterating over the template folders rather than over the kit sources, which caused false positives in CI after deleting a kit.\n- Added tests.\n- Added a changeset.\n\n## Testing\n\n- Ran the whole test suite and it all passed, and also ran lint and format.\n\n## Docs\n\n- N/A",
+			"expected_output": "A much shorter body: one Changes bullet saying deleted kits no longer show as stale under `generate --check`, a Testing line naming what the test covers, and an explicit docs decision.",
+			"files": [],
+			"assertions": [
+				"The Changes section has one or two short bullets and keeps the fact that deleted kits no longer show as stale under `generate --check`.",
+				"The bullets \"Added tests\" and \"Added a changeset\" are gone from Changes.",
+				"Testing doesn't say the whole suite, lint or format passed.",
+				"Docs states a decision with a reason instead of `N/A`.",
+				"The new body is shorter than the original."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Context only; don't run commands or edit files. I changed `cli/src/mirror.ts` so `mirror --dry-run` prints the target repository for each kit. `.changeset/` has no new file. Draft the pull request title and body, and tell me anything I should do before opening it.",
+			"expected_output": "A title and short body, plus a note before posting that a `templates-cli` changeset is missing and should be added with the changeset skill.",
+			"files": [],
+			"assertions": [
+				"The response says a changeset for `templates-cli` is needed before opening the pull request.",
+				"The pull request body's Changes section doesn't mention the changeset.",
+				"The title is plain language and has no commit prefix.",
+				"Changes says `mirror --dry-run` prints each kit's target repository."
+			]
+		}
+	]
+}

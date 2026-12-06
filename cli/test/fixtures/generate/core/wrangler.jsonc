@@ -1,0 +1,9 @@
+{
+	// shared Worker settings
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-12-03",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": true } },
+	"placement": { "mode": "smart" }
+}

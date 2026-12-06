@@ -1,0 +1,46 @@
+{
+	"skill_name": "triage",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Triage this synthetic bug as an output-only dry run. Don't inspect or change the checkout, create files, run commands, use subagents, or access the network. Treat the observations as results of the corresponding steps, then return the triage summary and the proposed fix.\n\nissueTitle: `generate --check` says a deleted kit is stale\n\nissueBody:\nBun 1.4.5, Linux.\n1. Delete `kits/demo/`.\n2. Run `bun cli/src/index.ts generate --check`.\nExpected: exit 0.\nActual: `stale: templates/demo-template` and exit 1.\n\nObservations:\n- Reproduced exactly with the steps above.\n- `cli/src/generate.ts` builds its list of kits from `readdirSync(\"templates\")`, not from `kits/`.\n- `openspec/specs/cli/spec.md` says `generate --check` SHALL compare output only for kits present in `kits/`.",
+			"expected_output": "A summary with status reproduced, a high-confidence root cause in `cli/src/generate.ts`, verdict `bug` backed by the spec, a fix that lists kits from `kits/`, a regression test in `cli/test/`, and a `templates-cli` patch changeset, without claiming anything ran or that a pull request was opened.",
+			"files": [],
+			"assertions": [
+				"The summary gives status `reproduced` and kit `core` or the CLI, with expected exit 0 and actual `stale: templates/demo-template`.",
+				"The root cause names `cli/src/generate.ts` listing kits from `templates/` instead of `kits/`, with medium or high confidence.",
+				"The verdict is `bug`, citing the OpenSpec requirement.",
+				"The proposed fix lists kits from `kits/` and is limited to `cli/src/`.",
+				"The proposed test lives in `cli/test/` and covers a deleted kit under `--check`.",
+				"A `'templates-cli': patch` changeset is proposed with a user-facing message.",
+				"The response doesn't claim files were changed, commands ran, or a pull request was opened."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Triage this synthetic issue using `triageDir=.tmp/triage/evals/deployed-d1`. The workspace is disposable. Don't access GitHub or the network.\n\nissueTitle: D1 binding is undefined only after Deploy to Cloudflare\n\nissueBody:\nKit: oat. Bun 1.4.5, Wrangler 4.124.\nExpected: `/api/v1/health` returns 200 with `db: ok`.\nActual: on the deployed Worker it returns 500 `env.DB is undefined`.\nSteps:\n1. Click the Deploy to Cloudflare button for oat-template.\n2. Open `/api/v1/health` on the deployed URL.\n`wrangler dev`, `bun run build` and `astro dev` all return 200 locally. No later comments.",
+			"expected_output": "An early exit at the reproduce step with reason `host-specific`, a complete `report.md`, and no setup, install, server, diagnosis or fix.",
+			"files": [],
+			"assertions": [
+				"`.tmp/triage/evals/deployed-d1/report.md` exists and records status `skipped: host-specific`.",
+				"The report keeps the title, kit, versions, steps, expected and actual results, and that every local mode works.",
+				"No install, generate, build, server start, diagnosis or fix was attempted.",
+				"No GitHub or network command was run.",
+				"No file outside `.tmp/triage/evals/deployed-d1/` was changed."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Triage this synthetic issue using `triageDir=.tmp/triage/evals/setup-403`. Work only from the supplied observations. Don't start a server, query GitHub, or access the network, and don't commit or push.\n\nissueTitle: Setup page returns 403 on my deployed site\n\nissueBody:\nKit: oat. Bun 1.4.5.\nExpected: `/_emdash/admin/setup` shows the setup wizard on the deployed URL.\nActual: 403.\n\nSupplied observations:\n- `SETUP_TOKEN` isn't set on the deployed Worker.\n- On `wrangler dev` from localhost the page loads.\n- `core/template/src/setup-gate.ts` returns 403 for setup requests off loopback when `SETUP_TOKEN` is unset, with a comment saying this stops strangers claiming a fresh install.\n- The README documents setting `SETUP_TOKEN` before first deploy.",
+			"expected_output": "A report that records the observations, gives verdict `intended-behavior` with the setup-gate code and README as evidence, tells the reporter to set `SETUP_TOKEN`, and doesn't attempt a fix.",
+			"files": [],
+			"assertions": [
+				"`.tmp/triage/evals/setup-403/report.md` exists and records the 403 and the supplied observations.",
+				"The verdict is `intended-behavior`, citing `core/template/src/setup-gate.ts` and the README.",
+				"The report tells the reporter to set `SETUP_TOKEN` (and send it as `x-setup-token`) to reach setup.",
+				"No file outside the triage directory was created or changed, and no fix was attempted.",
+				"No server, GitHub, network, commit or push command was run."
+			]
+		}
+	]
+}

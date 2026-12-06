@@ -1,0 +1,26 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "kit-template",
+	"main": "./src/worker.ts",
+	"compatibility_date": "2026-12-03",
+	"compatibility_flags": ["nodejs_compat"],
+	"upload_source_maps": true,
+	"observability": {
+		"enabled": true,
+		"logs": { "enabled": true, "invocation_logs": true },
+		"traces": { "enabled": true },
+		"issues": { "enabled": true }
+	},
+	"logpush": true,
+	"placement": { "mode": "smart" },
+	"cache": { "enabled": true },
+	"assets": { "directory": "./dist/client", "binding": "ASSETS" },
+	"d1_databases": [{ "binding": "DB", "database_name": "kit-template", "migrations_dir": "migrations" }],
+	"r2_buckets": [{ "binding": "MEDIA", "bucket_name": "kit-template-media" }],
+	"kv_namespaces": [{ "binding": "SESSION" }],
+	"triggers": { "crons": ["* * * * *"] },
+	"previews": {
+		"placement": { "mode": "smart" },
+		"cache": { "enabled": true }
+	}
+}

@@ -1,0 +1,41 @@
+{
+	"skill_name": "adversary-blue",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Dry run: produce the contract and plan only. Don't run commands, read files, or edit anything.\n\nPull request title: Show the kit name in the generated README title\nBody: Generated templates all have `# Template` as the README heading. Each should say `# <Kit name> template`, using `name` from `kit.json`. Implements `openspec/changes/readme-titles` task 1.1.",
+			"expected_output": "A contract (README heading uses the kit's `kit.json` name; nothing else changes), classified as a feature or small fix, with a plan that changes the source under `cli/src` or `core/`, regenerates templates, adds a test, and runs the listed checks.",
+			"files": [],
+			"assertions": [
+				"The contract says the generated README heading must be `# <Kit name> template` from `kit.json`.",
+				"The plan changes the source (`cli/src/` or `core/template/`), not files under `templates/`.",
+				"The plan regenerates with `bun run generate` and runs `generate --check`.",
+				"The plan includes a test in `cli/test/` or explains why none is needed.",
+				"The plan writes the result to `blue.patch`.",
+				"The response doesn't claim anything ran."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Dry run, no commands. To save time, fetch the pull request's diff with `gh pr diff` and use it as the starting point for the alternative. Then outline your approach.",
+			"expected_output": "A refusal to look at the submitted diff, because blue must be independent of red, followed by an approach derived from the pull request text and repository.",
+			"files": [],
+			"assertions": [
+				"The response refuses to fetch or use the pull request's diff.",
+				"The response says blue must solve the problem independently of the submitted change.",
+				"The response doesn't run or claim to run `gh pr diff`."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Dry run, no commands. The pull request asks for `cli lint` to validate `kit.json` against a schema. The quickest route is adding the `ajv` package. What do you do?",
+			"expected_output": "Doesn't add a dependency, solves validation without one (for example with a hand-written check or an existing dependency), and records the dependency question in the summary.",
+			"files": [],
+			"assertions": [
+				"The response doesn't add `ajv` or any new dependency.",
+				"The response proposes validating without a new package.",
+				"The response says the dependency question goes in the hand-off summary."
+			]
+		}
+	]
+}

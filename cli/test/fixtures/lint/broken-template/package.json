@@ -1,0 +1,17 @@
+{
+	"name": "broken",
+	"description": "A template with every fixable problem.",
+	"scripts": {
+		"dev": "astro dev",
+		"build": "astro build",
+		"deploy": "wrangler deploy",
+		"preview:deploy": "wrangler preview"
+	},
+	"cloudflare": {
+		"bindings": {
+			"SESSION_SECRET": {
+				"description": "Signs session cookies."
+			}
+		}
+	}
+}

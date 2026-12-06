@@ -1,0 +1,39 @@
+name: Clean up caches
+
+# Deletes a pull request's Actions caches when it closes, and caches unused for five days.
+on:
+  pull_request:
+    types: [closed]
+  schedule:
+    - cron: "0 11 * * *"
+
+permissions: {}
+
+jobs:
+  cleanup:
+    if: contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: write
+    steps:
+      - name: Delete the pull request's caches
+        if: github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          REF: refs/pull/${{ github.event.pull_request.number }}/merge
+        run: |
+          gh cache list --repo "$REPO" --ref "$REF" --limit 100 --json id --jq '.[].id' |
+            while read -r id; do gh cache delete "$id" --repo "$REPO" || true; done
+
+      - name: Delete caches unused for five days
+        if: github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          cutoff=$(date -u -d '5 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          gh cache list --repo "$REPO" --limit 1000 --json id,lastAccessedAt \
+            --jq ".[] | select(.lastAccessedAt < \"$cutoff\") | .id" |
+            while read -r id; do gh cache delete "$id" --repo "$REPO" || true; done

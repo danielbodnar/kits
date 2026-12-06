@@ -1,0 +1,9 @@
+{
+	"name": "alpha",
+	"label": "Alpha",
+	"description": "Alpha kit.",
+	"framework": "astro",
+	"integrations": [],
+	"palettes": ["default", "ocean"],
+	"headers": ["centered", "split", "minimal"]
+}

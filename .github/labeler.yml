@@ -1,0 +1,38 @@
+# Pull request labels by changed path. Used by .github/workflows/label.yml.
+
+"area: core":
+  - changed-files:
+      - any-glob-to-any-file: core/**
+
+"area: kits":
+  - changed-files:
+      - any-glob-to-any-file: kits/**
+
+"kit: oat":
+  - changed-files:
+      - any-glob-to-any-file:
+          - kits/oat/**
+          - templates/oat-template/**
+
+"area: cli":
+  - changed-files:
+      - any-glob-to-any-file: cli/**
+
+"area: templates":
+  - changed-files:
+      - any-glob-to-any-file: templates/**
+
+"area: openspec":
+  - changed-files:
+      - any-glob-to-any-file: openspec/**
+
+"area: agents":
+  - changed-files:
+      - any-glob-to-any-file:
+          - .agents/**
+          - .claude/**
+          - AGENTS.md
+
+"area: github":
+  - changed-files:
+      - any-glob-to-any-file: .github/**

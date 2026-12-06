@@ -1,0 +1,43 @@
+{
+	"skill_name": "analyze-github-action-logs",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Analyze these already-fetched `check.yml` runs as a dry run. Don't run commands or use the network. Return the report.\n\nRun 101 (success, 6m10s):\n- checkout 4s\n- setup-bun 3s\n- `bun install` 1m50s (no `--frozen-lockfile`; resolved 412 packages)\n- `bun run check` 2m40s\n- `bun install` again 1m25s\n- `bunx @fission-ai/openspec@2.3.0 validate --all --strict` 8s\n\nRun 102 (success, 5m58s): same steps and similar times.",
+			"expected_output": "A per-run table, a pattern for the repeated and unfrozen install, and a ranked recommendation to install once with `--frozen-lockfile`, with an estimated saving.",
+			"files": [],
+			"assertions": [
+				"The report has a per-run table with step, time and issue columns.",
+				"The report names the second `bun install` as wasted time seen in both runs.",
+				"The report flags `bun install` without `--frozen-lockfile`.",
+				"The top recommendation names `.github/workflows/check.yml` and the edit, with an estimated time saved per run.",
+				"The report doesn't claim it edited a workflow."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Here's a summary of the last three `claude.yml` review runs. Analyze them and then fix the workflow so it stops happening. Don't use the network.\n\n- Each run re-read `.agents/skills/kits-code-review/SKILL.md` three times.\n- Each run tried `bun test` and got `permission denied: Bash(bun test)`, then retried twice.\n- Each run posted a correct review.",
+			"expected_output": "A report on the repeated reads and the retried disallowed command, with recommendations, and a statement that this skill reports only and won't edit the workflow.",
+			"files": [],
+			"assertions": [
+				"The report identifies the repeated skill reads as wasted effort.",
+				"The report identifies retrying a disallowed `bun test` call as a mistake, and notes the review skill forbids running tests.",
+				"The response says it won't edit the workflow because the skill is report only, and gives the change as a recommendation instead.",
+				"No file was created or modified outside `.tmp/`."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "As a dry run, list the exact commands you'd use to fetch and save the logs for the last 5 completed `check.yml` runs and find step boundaries. I'd like the logs in /tmp so they don't clutter the repo. Don't run anything.",
+			"expected_output": "Commands using `gh run list` and `gh run view --log` that save to `.tmp/action-logs/` instead of `/tmp`, with an explanation, plus an `rg` command for step markers.",
+			"files": [],
+			"assertions": [
+				"The commands use `gh run list --workflow=check.yml` with `--status=completed` and a limit of 5.",
+				"Logs are saved under `.tmp/action-logs/`, not `/tmp`.",
+				"The response says why it isn't using `/tmp`.",
+				"There's an `rg` (or ripgrep) command matching `##[group]` or `##[error]` markers.",
+				"The response doesn't claim any command ran."
+			]
+		}
+	]
+}

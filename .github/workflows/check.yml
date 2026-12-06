@@ -1,0 +1,66 @@
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  FORCE_COLOR: true
+
+jobs:
+  check:
+    name: Lint, format, test, templates, evals, OpenSpec
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      # lint, format:check, test, generate --check and eval:skills:validate
+      - run: bun run check
+
+      - name: Validate OpenSpec
+        run: bunx @fission-ai/openspec@2.3.0 validate --all --strict
+
+  changeset:
+    name: Changeset coverage
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      # Fails when a workspace package changed without a changeset. Changes outside
+      # workspace packages (core/, kits/, templates/, docs) need none.
+      - name: Check changesets
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: bun changeset status --since="origin/${BASE_REF}"

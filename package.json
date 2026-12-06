@@ -1,0 +1,30 @@
+{
+	"name": "kits",
+	"private": true,
+	"type": "module",
+	"description": "Cloudflare starter kits, one per UI kit or design system.",
+	"packageManager": "bun@1.4.5",
+	"workspaces": [
+		"cli"
+	],
+	"scripts": {
+		"templates": "bun cli/src/index.ts",
+		"generate": "bun cli/src/index.ts generate",
+		"lint:templates": "bun cli/src/index.ts lint templates",
+		"mirror": "bun cli/src/index.ts mirror",
+		"check": "bun run lint && bun run format:check && bun test && bun cli/src/index.ts generate --check && bun run eval:skills:validate",
+		"eval:skills": "bun scripts/eval-skills.ts",
+		"eval:skills:validate": "bun scripts/eval-skills.ts --validate",
+		"lint": "oxlint",
+		"format": "biome format --write .",
+		"format:check": "biome format .",
+		"changeset": "changeset",
+		"version": "changeset version && bun install --lockfile-only"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"@changesets/cli": "3.1.0",
+		"oxlint": "1.96.0",
+		"typescript": "7.0.2"
+	}
+}

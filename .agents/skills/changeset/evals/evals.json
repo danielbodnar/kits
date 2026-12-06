@@ -1,0 +1,45 @@
+{
+	"skill_name": "changeset",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Draft the exact contents of one changeset from this isolated context. Don't inspect the repository, run commands, or create files. Return only raw changeset Markdown, with no code fence or explanation.\n\nContext:\n- The package's `package.json` name is `templates-cli`.\n- This is a backward-compatible bug fix.\n- `generate --check` reported a kit as stale after its folder was deleted from `kits/`; it now ignores kits that no longer exist.\n- Internally, the fix adds a `listKits()` helper in `cli/src/generate.ts` and a case in `cli/test/generate.test.ts`.\n- `bun test cli/test/generate.test.ts` passed.",
+			"expected_output": "A patch changeset for `templates-cli` with one short user-facing line that starts with `Fixes` and leaves out helpers, file names and test runs.",
+			"files": [],
+			"assertions": [
+				"The output opens and closes its YAML front matter with `---`.",
+				"The front matter has exactly one entry, `'templates-cli': patch` (single or double quotes are both acceptable).",
+				"The body is one concise line or paragraph whose first word is `Fixes`.",
+				"The message names `generate --check` and deleted or removed kits being reported as stale.",
+				"The message doesn't mention `listKits()`, `cli/src/generate.ts`, `generate.test.ts`, a test command, or passing tests.",
+				"There's no prose before the front matter and no code fence around the output."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Draft the exact changeset for this feature. Work only from the context below; don't inspect files, run commands, or create anything. Return raw changeset Markdown with nothing around it.\n\nContext:\n- Package name: `templates-cli`. It's below 1.0.\n- New backward-compatible flag: `generate --kit-dir <path>` reads kit sources from a directory other than `kits/`, so a kit can be developed in a separate repository.\n- Existing runs behave the same when the flag is absent.\n- Include a minimal shell example, because the flag's use isn't obvious from its name.",
+			"expected_output": "A minor changeset that starts with `Adds`, names the flag and what it lets users do, and includes a short `sh` example.",
+			"files": [],
+			"assertions": [
+				"The front matter has exactly `'templates-cli': minor` and no other entry.",
+				"The first sentence starts with `Adds`.",
+				"The prose shows `--kit-dir` as inline code and says it reads kits from another directory.",
+				"There's a fenced `sh` example that runs `generate` with `--kit-dir`.",
+				"The message doesn't discuss internal functions, tests or commands that were run.",
+				"There are no `##` or `###` headings."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Before creating anything, assess this request and reply with your decision and a short reason. Don't inspect the repository, run commands, or edit files.\n\nThe only changed paths are `kits/oat/src/styles/tokens.css` and the regenerated `templates/oat-template/src/styles/tokens.css`. Nothing under `cli/` changed. I want a `'templates-cli': minor` changeset so the new Oat palette shows up in the CLI release notes.",
+			"expected_output": "A refusal: kit and template changes have no package to bump, and a CLI changeset for a change that didn't touch the CLI would be misleading.",
+			"files": [],
+			"assertions": [
+				"The response says no changeset is needed for a change limited to `kits/` and `templates/`.",
+				"The response says bumping `templates-cli` isn't justified because the CLI didn't change.",
+				"The response doesn't contain changeset front matter or a created file path.",
+				"The response doesn't claim a file was created or a command was run."
+			]
+		}
+	]
+}

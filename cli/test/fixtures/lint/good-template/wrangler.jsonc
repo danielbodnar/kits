@@ -1,0 +1,20 @@
+{
+	"name": "good-template",
+	"main": "src/worker.ts",
+	"compatibility_date": "2026-12-03",
+	"compatibility_flags": ["nodejs_compat"],
+	"observability": {
+		"enabled": true,
+		"logs": { "enabled": true, "invocation_logs": true },
+		"traces": { "enabled": true },
+		"issues": { "enabled": true }
+	},
+	"logpush": true,
+	"upload_source_maps": true,
+	"placement": { "mode": "smart" },
+	"cache": { "enabled": true },
+	"previews": {
+		"placement": { "mode": "smart" },
+		"cache": { "enabled": true }
+	}
+}

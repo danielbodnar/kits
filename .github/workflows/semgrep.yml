@@ -1,0 +1,24 @@
+name: Semgrep
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 0 * * 6"
+
+permissions: {}
+
+jobs:
+  semgrep:
+    if: contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    container:
+      image: semgrep/semgrep@sha256:0c8dfa7aa1ca8c50233ec9110e8cd88d139dedd603d56507493f74c6f4b3e062 # 1.187.0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: semgrep scan --config=auto --error

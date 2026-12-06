@@ -1,0 +1,51 @@
+name: Preview release
+
+# Adding the `pr: preview` label publishes the CLI from the pull request to pkg.pr.new,
+# which comments an install command on the pull request.
+on:
+  pull_request:
+    types: [labeled]
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    if: >-
+      contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner) &&
+      github.event.label.name == 'pr: preview' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+
+      - run: bun install --frozen-lockfile
+
+      - name: Remove the label
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr edit "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --remove-label "pr: preview"
+
+      # pkg.pr.new won't publish a private package. The CLI is private until its first release.
+      - name: Publish the CLI
+        run: |
+          if [ "$(jq -r '.private // false' cli/package.json)" = "true" ]; then
+            echo "::notice::cli/package.json is private, so there's nothing to preview."
+            exit 0
+          fi
+          bunx pkg-pr-new@0.0.95 publish --bun ./cli

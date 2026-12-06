@@ -1,0 +1,45 @@
+{
+	"skill_name": "writing-comments",
+	"evals": [
+		{
+			"id": 1,
+			"prompt": "Rewrite the comments in this snippet. Keep the code unchanged. Return only the revised snippet. Don't read files or run commands.\n\n```ts\n// ----- helpers -----\n\n// We now read the date from workerd instead of using today's date like before\nexport function compatDate(version: string): string {\n  // split the version\n  const [, build] = version.split(\".\");\n  // This correctly handles the bug reported in the issue\n  return `${build.slice(0, 4)}-${build.slice(4, 6)}-${build.slice(6, 8)}`;\n}\n```",
+			"expected_output": "The banner, history narration, line narration and reviewer-facing comments are removed or replaced by one comment explaining that the date comes from the workerd version so wrangler and the runtime agree, plus item docs describing the input and output format.",
+			"files": [],
+			"assertions": [
+				"The `// ----- helpers -----` banner is gone.",
+				"No comment uses history words such as \"now\", \"instead of\" or \"like before\".",
+				"The `// split the version` comment is gone.",
+				"The `This correctly handles the bug` comment is gone.",
+				"A remaining comment or JSDoc explains that the date comes from the workerd release version (for example `1.20261118.1` becomes `2026-11-18`).",
+				"The code itself is unchanged."
+			]
+		},
+		{
+			"id": 2,
+			"prompt": "Write the comment for this workaround. Return only the comment and the code. Don't read files or run commands.\n\nContext: in `core/template/src/middleware.ts`, first boot applies seed entries because EmDash only seeds through its setup wizard. The upstream report is https://github.com/example/emdash/issues/412.\n\n```ts\nif (!(await isSeeded(db))) await applySeed(db, seed);\n```",
+			"expected_output": "A short inline comment that states why the code applies the seed and links the upstream issue.",
+			"files": [],
+			"assertions": [
+				"The comment says EmDash seeds only through its setup wizard, or equivalent.",
+				"The comment includes the link https://github.com/example/emdash/issues/412.",
+				"The comment doesn't narrate the line (for example \"check if seeded then apply seed\").",
+				"The comment doesn't use history words such as \"now\" or \"previously\".",
+				"The code line is unchanged."
+			]
+		},
+		{
+			"id": 3,
+			"prompt": "Write JSDoc for this function. Return only the JSDoc and the signature. Don't read files or run commands.\n\n```ts\nexport function setupGate(request: Request, env: { SETUP_TOKEN?: string }): Response | null\n```\n\nBehaviour: returns null for requests that aren't to `/_emdash/admin/setup`. For setup requests from loopback, returns null. Otherwise, without `SETUP_TOKEN` it returns 403; with it, it returns 401 unless the `x-setup-token` header matches in constant time.",
+			"expected_output": "A JSDoc that starts with what the function returns, states that null means pass-through, and lists the 403 and 401 cases.",
+			"files": [],
+			"assertions": [
+				"The JSDoc starts by saying what the function returns, in plain words.",
+				"The JSDoc says `null` means the request continues.",
+				"The JSDoc covers loopback setup requests being allowed.",
+				"The JSDoc covers 403 without `SETUP_TOKEN` and 401 on a missing or wrong `x-setup-token`.",
+				"The JSDoc doesn't just restate the function name (for example \"Setup gate.\")."
+			]
+		}
+	]
+}

@@ -1,0 +1,27 @@
+name: Diff dependencies
+
+# Comments on a pull request with the dependency changes it makes. It reads lockfiles
+# and manifests only; nothing from the pull request runs.
+on:
+  pull_request_target: # zizmor: ignore[dangerous-triggers] the diff action reads files and runs no PR code
+    paths:
+      - "**/package.json"
+      - "**/bun.lock"
+
+permissions: {}
+
+jobs:
+  diff:
+    if: contains(fromJSON('["danielbodnar","appx-sh"]'), github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: e18e/action-dependency-diff@9a7f09f5f2993256322e0db17ee4c8d9339dab77 # v1.7.1

@@ -1,0 +1,52 @@
+name: Bug report
+description: Something in a kit, its generated template or the CLI doesn't work.
+labels: ["issue: needs triage"]
+body:
+  - type: dropdown
+    id: kit
+    attributes:
+      label: Kit
+      description: Which kit shows the bug? Pick "core" if it happens in every kit, "CLI" for the generator.
+      options:
+        - oat
+        - core (every kit)
+        - CLI
+        - Other (say which below)
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Versions of Bun, Wrangler and Node, your OS, and where it fails (`astro dev`, `wrangler dev`, deployed Worker).
+      placeholder: |
+        Bun 1.4.5, Wrangler 4.124.0, Node 26, macOS 15
+        Fails in: wrangler dev
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: The commands you ran, in order. A link to a public repository is best.
+      placeholder: |
+        1. bun create appx-kit my-app --kit oat
+        2. cd my-app && bun install
+        3. bunx wrangler dev
+        4. curl -i http://localhost:8787/api/v1/health
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+      description: Include the full error output.
+      render: shell
+    validations:
+      required: true

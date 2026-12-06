@@ -1,0 +1,5 @@
+{
+	"extends": "astro/tsconfigs/strict",
+	"compilerOptions": { "types": [], "lib": ["esnext"] },
+	"include": ["src", ".astro/types.d.ts", "emdash-env.d.ts", "worker-configuration.d.ts"]
+}

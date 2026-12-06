@@ -1,0 +1,14 @@
+---
+import { getEmDashCollection, getSiteSettings } from "emdash";
+
+const settings = await getSiteSettings();
+const { entries } = await getEmDashCollection("pages", { limit: 20 });
+---
+
+<html lang="en">
+	<head><meta charset="utf-8" /><title>{settings?.title ?? "Kit"}</title></head>
+	<body>
+		<h1>{settings?.title ?? "Kit"}</h1>
+		<ul>{entries.map((e) => <li>{e.data.title}</li>)}</ul>
+	</body>
+</html>

@@ -1,0 +1,4 @@
+{
+	"compatibility_flags": ["global_fetch_strictly_public"],
+	"observability": { "traces": { "enabled": true } }
+}
