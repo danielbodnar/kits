@@ -1,0 +1,31 @@
+// How a change lands: branch, local checks, pull request, review and CI, merge.
+{
+  direction: row; gap: 44; padding: 28; align: center;
+  |local::box| {
+    fill: --sky-wash; stroke: --sky-deep; color: --sky-ink; max-width: 180;
+  }
+  |remote::box| {
+    fill: --purple-wash; stroke: --purple-deep; color: --purple-ink; max-width: 180;
+  }
+  |done::box| {
+    fill: --green-wash; stroke: --green-deep; color: --green-ink; max-width: 180;
+  }
+  |-| { stroke: --gray-deep; stroke-width: 1.5; }
+  .loop { stroke-style: dashed; }
+}
+
+|local#branch| "Branch from main"
+|local#checks| "bun run check\nlint, format, tests, evals"
+|remote#pr| "Pull request\nwith changeset if cli/ changed"
+|group#gates| "Gates" { direction: column; gap: 24; } [
+  |remote#ci| "CI: check.yml"
+  |remote#review| "Copilot review"
+]
+|done#merge| "Merge when green"
+
+branch -> checks -> pr
+pr -> gates.ci
+pr -> gates.review
+gates.ci -> merge
+gates.review -> merge
+gates.review --> checks "fix comments" .loop
