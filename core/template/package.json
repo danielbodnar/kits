@@ -15,20 +15,20 @@
 		"check": "astro check"
 	},
 	"dependencies": {
-		"@astrojs/cloudflare": "14.4.10",
-		"@astrojs/react": "7.1.9",
-		"@emdash-cms/cloudflare": "1.7.0",
-		"astro": "7.4.14",
-		"better-auth": "1.7.29",
+		"@astrojs/cloudflare": "15.0.0",
+		"@astrojs/react": "7.1.10",
+		"@emdash-cms/cloudflare": "1.7.1",
+		"astro": "7.5.1",
+		"better-auth": "1.7.30",
 		"drizzle-orm": "0.45.4",
-		"emdash": "1.7.0",
-		"hono": "4.13.23",
+		"emdash": "1.7.1",
+		"hono": "5.0.2",
 		"react": "19.3.1",
 		"react-dom": "19.3.1"
 	},
 	"devDependencies": {
 		"drizzle-kit": "0.31.11",
 		"typescript": "7.0.2",
-		"wrangler": "4.171.0"
+		"wrangler": "4.173.1"
 	}
 }
